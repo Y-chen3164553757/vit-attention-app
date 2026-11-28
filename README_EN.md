@@ -1,8 +1,10 @@
 # ViT Attention Visualizer
 
 > 🌐 Language / 语言：[中文](README.md) | **English**
+>
+> 🚀 **Live Demo (In-Browser ONNX on GitHub Pages)**: [https://y-chen3164553757.github.io/vit-attention-app/](https://y-chen3164553757.github.io/vit-attention-app/)
 
-A self-attention (Self-Attention) visualization web application built on FastAPI and DINOv3 (ViT-S/16). It allows you to intuitively observe how each layer and each Attention Head of a Vision Transformer focuses on different regions of an image.
+A self-attention (Self-Attention) visualization web application built on FastAPI / ONNX Runtime Web and DINOv3 (ViT-S/16). It supports both local FastAPI backend inference and zero-backend in-browser ONNX inference (WebGPU with automatic WASM fallback) hosted directly on GitHub Pages, allowing you to intuitively observe how each layer and each Attention Head of a Vision Transformer focuses on different regions of an image.
 
 ## 🔄 Acknowledgments & Refactoring Notes
 
@@ -33,14 +35,17 @@ We made the following significant modifications to the model and backend archite
 
 ```text
 vit-attention-app/
-├── app.py                     # FastAPI backend entry point and route definitions
-├── model.py                   # Model loading and Attention extraction module (contains core hook logic)
+├── index.html                 # Static entry point for GitHub Pages (in-browser ONNX inference)
+├── app.py                     # FastAPI local backend entry point and route definitions
+├── model.py                   # PyTorch model loading and Attention extraction module (hook logic)
+├── export_onnx.py             # Script to export DINOv3 attention extractor to single-file ONNX
 ├── requirements.txt           # Project dependencies
 ├── ATTENTION_EXTRACTION_EN.md # Detailed explanation of attention extraction principles
 ├── dinov3/                    # Bundled local DINOv3 library (modified from official, redundant code removed)
-├── static/                    # Static assets (CSS, JS)
-├── templates/                 # HTML templates
-└── weights/                   # Local model weights directory
+├── static/                    # Static assets (CSS, JS, Web Worker, ONNX model)
+├── templates/                 # FastAPI HTML templates
+├── weights/                   # Local PyTorch model weights directory
+└── .github/workflows/         # GitHub Pages auto-deployment workflow
 ```
 
 ## ⚙️ Installation
@@ -80,6 +85,16 @@ uvicorn app:app --host 127.0.0.1 --port 8080 --reload
 ```
 
 After starting, open your browser and visit [http://127.0.0.1:8080](http://127.0.0.1:8080). Upload any image to start the self-attention visualization.
+
+### 🌐 In-Browser ONNX Export & GitHub Pages Deployment
+
+The repository includes [export_onnx.py](export_onnx.py) and the GitHub Actions workflow [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml). To re-export the ONNX model (default `512×512`, FP16-stored weights with FP32 compute, ~39 MB, compatible with both WebGPU and WASM):
+
+```bash
+python export_onnx.py --img-size 512 --quant fp16_weights
+```
+
+Pushing to `main` automatically deploys the static site to GitHub Pages.
 
 ## 📄 License
 

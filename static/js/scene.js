@@ -247,7 +247,9 @@ export class AttentionScene {
         }
         if (!imgElement) return;
 
-        const ar = imgElement.naturalWidth / imgElement.naturalHeight;
+        const nw = imgElement.naturalWidth || imgElement.width || 1;
+        const nh = imgElement.naturalHeight || imgElement.height || 1;
+        const ar = nw / nh;
         let w = ar * IMAGE_HEIGHT;
         let h = IMAGE_HEIGHT;
         if (w > MAX_IMAGE_WIDTH) { w = MAX_IMAGE_WIDTH; h = w / ar; }

@@ -6,6 +6,9 @@
     <title>DINOv3 ViT Attention Visualizer</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/static/css/style.css?v={{ v }}">
+    <script>
+        window.__VIT_BACKEND__ = 'api';
+    </script>
     <script type="importmap">
     {
         "imports": {
@@ -41,7 +44,10 @@
         <!-- 加载蒙层 -->
         <div class="loading-overlay" id="loadingOverlay" hidden>
             <div class="spinner"></div>
-            <p class="loading-text">正在分析注意力模式<span class="dots"></span></p>
+            <p class="loading-text"><span id="loadingMessage">正在分析注意力模式</span><span class="dots"></span></p>
+            <div class="loading-progress" id="loadingProgress" hidden>
+                <div class="loading-progress-bar" id="loadingProgressBar"></div>
+            </div>
         </div>
 
         <!-- 空状态提示 -->
@@ -95,6 +101,7 @@
 
         <div class="bar-group bar-brand">
             <span>🦖 DINOv3 ViT-S/16</span>
+            <span class="engine-badge" id="engineBadge" hidden>PyTorch API</span>
             <a href="https://github.com/Y-chen3164553757/vit-attention-app" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
     </div>

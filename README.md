@@ -1,8 +1,10 @@
 # ViT Attention Visualizer
 
 > 🌐 Language / 语言：**中文** | [English](README_EN.md)
+>
+> 🚀 **在线体验（GitHub Pages 纯浏览器 ONNX 推理）**：[https://y-chen3164553757.github.io/vit-attention-app/](https://y-chen3164553757.github.io/vit-attention-app/)
 
-这是一个基于 FastAPI 和 DINOv3 (ViT-S/16) 的自注意力机制 (Self-Attention) 可视化 Web 应用。它可以帮助你直观地观察 Vision Transformer 每一层、每一个 Attention Head 是如何关注图像的不同区域的。
+这是一个基于 FastAPI / ONNX Runtime Web 和 DINOv3 (ViT-S/16) 的自注意力机制 (Self-Attention) 可视化 Web 应用。它既可以在本地运行 FastAPI 后端推理，也可以直接通过 GitHub Pages 在浏览器端利用 WebGPU / WASM 实时运行 ONNX 模型，直观观察 Vision Transformer 每一层、每一个 Attention Head 是如何关注图像的不同区域的。
 
 ## 🔄 鸣谢与重构说明 (Acknowledgments)
 
@@ -18,7 +20,11 @@
 
 ## 🌟 功能特性
 
-<video src="https://github.com/user-attachments/assets/2a21271e-1cb4-43ad-9209-96a782553065" controls width="100%"></video>
+![3D Preview](images/preview-3d.png)
+*3D 交互视角下的逐层逐头 Attention 热力图堆叠展示。*
+
+![2D Preview](images/preview-2d.png)
+*2D 平铺视角下全局 Attention Head 展示矩阵。*
 
 - **轻量级前端交互**：通过直观的 Web UI 上传图片，支持点击、拖拽操作。
 - **逐层/逐头注意力可视化**：自动提取 ViT 中的所有 Head 注意力热力图，并在前端进行渲染展示。
@@ -29,14 +35,17 @@
 
 ```text
 vit-attention-app/
-├── app.py                     # FastAPI 后端入口与路由定义
-├── model.py                   # 模型加载与 Attention 提取模块 (包含钩子核心逻辑)
+├── index.html                 # GitHub Pages 纯静态入口（浏览器端 ONNX 推理）
+├── app.py                     # FastAPI 本地后端入口与路由定义
+├── model.py                   # PyTorch 模型加载与 Attention 提取模块 (包含钩子核心逻辑)
+├── export_onnx.py             # DINOv3 注意力模型导出为单文件 ONNX 的脚本
 ├── requirements.txt           # 项目依赖
 ├── ATTENTION_EXTRACTION.md    # 注意力提取的详细原理解释
 ├── dinov3/                    # 内置 DINOv3 本地库 (从官方修改去除了冗余代码)
-├── static/                    # 静态资源 (CSS, JS)
-├── templates/                 # 网页 HTML 模板
-└── weights/                   # 本地模型权重存放目录
+├── static/                    # 静态资源 (CSS, JS, Web Worker, ONNX 模型)
+├── templates/                 # FastAPI 网页 HTML 模板
+├── weights/                   # 本地 PyTorch 模型权重存放目录
+└── .github/workflows/         # GitHub Pages 自动部署工作流
 ```
 
 ## ⚙️ 环境安装
@@ -69,7 +78,22 @@ pip install -r requirements.txt
 python app.py
 ```
 或直接运行：
+
 ```bash
+uvicorn app:app --host 127.0.0.1 --port 8080 --reload
+```
+
+启动后，打开浏览器访问：[http://127.0.0.1:8080](http://127.0.0.1:8080) ，上传任意图片即可进行自注意力可视化。
+
+### 🌐 浏览器端 ONNX 导出与 GitHub Pages 部署
+
+仓库已内置转换脚本 [export_onnx.py](export_onnx.py) 与 GitHub Actions 自动部署工作流 [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml)。如需重新导出 ONNX 模型（默认 `512×512`，FP16 权重存储 + FP32 计算，约 39 MB，兼容 WebGPU 与 WASM）：
+
+```bash
+python export_onnx.py --img-size 512 --quant fp16_weights
+```
+
+推送到 `main` 分支后，GitHub Actions 会自动将纯静态站点部署到 GitHub Pages。
 
 ## 📄 版权说明与开源协议 (License)
 
@@ -78,10 +102,6 @@ python app.py
 本项目部分代码继承或修改自开源社区，并在使用时遵循其原有协议：
 - 原版灵感与部分可视化参考来源于 Hugging Face Space [webml-community/attention-visualization](https://huggingface.co/spaces/webml-community/attention-visualization)（基于 MIT License）。
 - 模型内置的 DINOv3 代码与权重遵循 Meta [DINOv3 License Agreement](https://github.com/facebookresearch/dinov3/blob/main/LICENSE)。
-uvicorn app:app --host 127.0.0.1 --port 8080 --reload
-```
-
-启动后，打开浏览器访问：[http://127.0.0.1:8080](http://127.0.0.1:8080) ，上传任意图片即可进行自注意力可视化。
 
 ## 📝 技术细节
 
